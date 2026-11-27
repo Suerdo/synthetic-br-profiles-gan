@@ -1,26 +1,51 @@
-export function BrandLockup({ compact = false, variant = "dark" }: { compact?: boolean; variant?: "dark" | "light" }) {
-  const titleColor = variant === "dark" ? "text-white" : "text-slateInk";
-  const subtitleColor = variant === "dark" ? "text-slate-300" : "text-slate-600";
-  const imageSize = compact ? "h-9 w-9" : "h-10 w-10";
+export function BrandMark({ className = "h-7 w-7" }: { className?: string }) {
   return (
-    <div className="flex min-w-0 items-center gap-3" aria-label="Dados Sintéticos Brasileiros">
-      <span className={`${imageSize} inline-flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-blue-200 bg-white p-1 shadow-sm`}>
-        <img
-          src="/brand/dados-sinteticos-br-logo.png"
-          alt="Dados Sintéticos Brasileiros"
-          width={compact ? 36 : 40}
-          height={compact ? 36 : 40}
-          className="h-full w-full object-contain"
-        />
-      </span>
-      <span className="min-w-0 leading-tight">
-        <span className={`${compact ? "text-sm" : "text-lg"} ${titleColor} block whitespace-nowrap font-bold leading-tight`}>
+    <svg
+      viewBox="0 0 32 32"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect
+        x="1"
+        y="1"
+        width="30"
+        height="30"
+        rx="7"
+        className="fill-elevated stroke-line-strong"
+        strokeWidth="1.5"
+      />
+      <path
+        d="M10.5 21.5L21.5 10.5"
+        className="stroke-accent"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+      <rect x="7" y="7" width="7" height="7" rx="1.75" className="fill-ink" />
+      <rect x="18" y="18" width="7" height="7" rx="1.75" className="fill-ink" />
+      <circle cx="21.5" cy="10.5" r="3.25" className="fill-accent" />
+      <circle cx="10.5" cy="21.5" r="3.25" className="fill-accent" />
+    </svg>
+  );
+}
+
+export function BrandLockup({
+  compact = false
+}: {
+  compact?: boolean;
+  variant?: "dark" | "light";
+}) {
+  return (
+    <div className="flex min-w-0 items-center gap-2.5" aria-label="Dados Sintéticos Brasileiros">
+      <BrandMark className={compact ? "h-7 w-7 shrink-0" : "h-8 w-8 shrink-0"} />
+      <span className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 leading-tight">
+        <span className="whitespace-nowrap text-sm font-semibold tracking-tight text-ink">
           Dados Sintéticos
         </span>
-        <span className={`${compact ? "text-sm" : "text-lg"} ${titleColor} block whitespace-nowrap font-bold leading-tight`}>
+        <span className="whitespace-nowrap text-sm font-semibold tracking-tight text-ink">
           Brasileiros
         </span>
-        {!compact ? <span className={`${subtitleColor} mt-1 block text-xs font-semibold leading-tight`}>Governança de dados sintéticos</span> : null}
       </span>
     </div>
   );

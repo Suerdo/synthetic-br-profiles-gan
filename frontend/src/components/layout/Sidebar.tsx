@@ -1,41 +1,40 @@
-import { Database, FileText, Scale } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { BrandLockup } from "./BrandLockup";
 
-const items = [
-  { to: "/", label: "Gerar Dados", icon: Database },
-  { to: "/modelos", label: "Modelos", icon: FileText },
-  { to: "/governanca", label: "Governança", icon: Scale }
+export const navItems = [
+  { to: "/", label: "Gerar Dados" },
+  { to: "/modelos", label: "Modelos" },
+  { to: "/governanca", label: "Governança" }
 ];
 
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
-    <aside className="h-full w-full border-r border-slate-700 bg-slateInk text-slate-100 lg:min-h-screen lg:w-72">
-      <div className="px-5 py-6">
+    <aside
+      className="flex h-full w-full flex-col border-r border-line bg-header text-ink select-none"
+      aria-label="Navegação da plataforma"
+    >
+      <div className="border-b border-line px-6 py-5">
         <BrandLockup />
       </div>
-      <nav className="space-y-1 px-3 pb-5" aria-label="Navegação principal">
-        {items.map((item) => {
-          const Icon = item.icon;
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === "/"}
-              onClick={onNavigate}
-              className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-semibold transition ${
-                  isActive
-                    ? "border-l-4 border-blue-300 bg-navy text-white"
-                    : "border-l-4 border-transparent text-slate-300 hover:bg-slate-800 hover:text-white"
-                }`
-              }
-            >
-              <Icon className="h-4 w-4" aria-hidden="true" />
-              {item.label}
-            </NavLink>
-          );
-        })}
+
+      <nav className="flex-1 px-4 py-6 space-y-1" aria-label="Navegação principal">
+        {navItems.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.to === "/"}
+            onClick={onNavigate}
+            className={({ isActive }) =>
+              `block rounded-md px-3 py-2.5 text-sm transition-colors ${
+                isActive
+                  ? "border-l-2 border-accent bg-accent-soft font-semibold text-accent-ink"
+                  : "border-l-2 border-transparent font-medium text-ink-secondary hover:bg-elevated hover:text-ink"
+              }`
+            }
+          >
+            {item.label}
+          </NavLink>
+        ))}
       </nav>
     </aside>
   );

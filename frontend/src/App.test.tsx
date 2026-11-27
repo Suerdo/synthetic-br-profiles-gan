@@ -299,6 +299,9 @@ describe("React frontend", () => {
     await user.click(screen.getByRole("button", { name: /gerar dados sintéticos/i }));
 
     expect(await screen.findByText(/dados gerados com sucesso/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/^Concluído$/).length).toBeGreaterThanOrEqual(2);
+    expect(screen.queryByText(/^Concluída$/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Aprovado$/)).not.toBeInTheDocument();
     expect(await screen.findByText("Ana")).toBeInTheDocument();
     const postCall = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.find(([url, init]) => {
       return String(url).includes("/api/generations") && init?.method === "POST";
@@ -384,9 +387,123 @@ describe("React frontend", () => {
     expect((screen.getByLabelText(/^Status$/i) as HTMLSelectElement).value).toBe("todos");
   });
 
-  it("configura favicon e título HTML da aplicação", () => {
-    expect(indexHtml).toContain('<link rel="icon" type="image/png" href="/brand/dados-sinteticos-br-logo.png" />');
+  it("configura favicon SVG e título HTML da aplicação", () => {
+    expect(indexHtml).toContain('<link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />');
     expect(indexHtml).toContain("<title>Dados Sintéticos Brasileiros</title>");
+  });
+
+  it("omite texto redundante de explicação de preset na página Gerar Dados", async () => {
+    renderApp("/");
+    expect(await screen.findByRole("heading", { name: /Gerar Dados Sintéticos/i })).toBeInTheDocument();
+    expect(screen.queryByText(/dependências internas são resolvidas automaticamente/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/apenas os campos listados abaixo são exportados/i)).not.toBeInTheDocument();
+  });
+
+  it("exibe títulos limpos e classificações sem redundância nos cards de modelos em Gerar Dados e cabeçalho opaco", async () => {
+    renderApp("/");
+    expect(await screen.findByRole("heading", { name: /Gerar Dados Sintéticos/i })).toBeInTheDocument();
+
+    const header = document.querySelector("header");
+    expect(header?.className).toContain("bg-header");
+    expect(header?.className).not.toContain("backdrop-blur");
+    expect(header?.className).not.toContain("bg-header/");
+
+    const progButton = screen.getByRole("button", { name: /Programático/i });
+    const ctganButton = screen.getByRole("button", { name: /CTGAN/i });
+    const simpleButton = screen.getByRole("button", { name: /GAN Simples/i });
+
+    await waitFor(() => expect(ctganButton).toHaveTextContent(/Neural Recomendado/i));
+    expect(progButton).toHaveTextContent(/Padrão Geral/i);
+    expect(simpleButton).toHaveTextContent(/Experimental/i);
+
+    expect(within(progButton).getByRole("heading", { level: 3 })).toHaveTextContent(/^Programático$/);
+    expect(within(ctganButton).getByRole("heading", { level: 3 })).toHaveTextContent(/^CTGAN$/);
+    expect(within(simpleButton).getByRole("heading", { level: 3 })).toHaveTextContent(/^GAN Simples$/);
+  });
+
+  it("exibe badge Aprovado apenas quando o backend confirma aprovação nos critérios internos e preserva Quarentena", async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        if (url.endsWith("/api/generations/gen-1")) {
+          return Promise.resolve(
+            ok({
+              generation_id: "gen-1",
+              status: "completed",
+              model: "programmatic",
+              artifact_id: null,
+              num_rows: 1000,
+              output_format: "csv",
+              seed: 41,
+              submitted_at_utc: "2026-07-30T00:00:00Z",
+              started_at_utc: "2026-07-30T00:00:00Z",
+              completed_at_utc: "2026-07-30T00:00:01Z",
+              duration_seconds: 1,
+              exported_columns: ["Nome", "Idade"],
+              internal_columns: columns.final_columns,
+              validation: { is_valid: true, quality_gates_passed: true, quality_status: "approved" },
+              dataset_download_url: "/api/generations/gen-1/download/dataset",
+              manifest_download_url: "/api/generations/gen-1/download/manifest",
+              preview_url: "/api/generations/gen-1/preview",
+              error: null
+            })
+          );
+        }
+        return mockFetch(input, init);
+      })
+    );
+
+    const firstRender = renderApp("/");
+    await screen.findByRole("button", { name: /gerar dados sintéticos/i });
+    await user.click(screen.getByRole("button", { name: /gerar dados sintéticos/i }));
+
+    expect(await screen.findByText(/dados gerados com sucesso/i)).toBeInTheDocument();
+    expect(screen.getByText(/Status da execução:/i)).toHaveTextContent(/Status da execução:\s*Concluído/i);
+    expect(screen.getByText(/^Aprovado$/)).toBeInTheDocument();
+    firstRender.unmount();
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        if (url.endsWith("/api/generations/gen-1")) {
+          return Promise.resolve(
+            ok({
+              generation_id: "gen-1",
+              status: "completed",
+              model: "programmatic",
+              artifact_id: null,
+              num_rows: 1000,
+              output_format: "csv",
+              seed: 41,
+              submitted_at_utc: "2026-07-30T00:00:00Z",
+              started_at_utc: "2026-07-30T00:00:00Z",
+              completed_at_utc: "2026-07-30T00:00:01Z",
+              duration_seconds: 1,
+              exported_columns: ["Nome", "Idade"],
+              internal_columns: columns.final_columns,
+              validation: { is_valid: true, quality_status: "quality_quarantined" },
+              dataset_download_url: "/api/generations/gen-1/download/dataset",
+              manifest_download_url: "/api/generations/gen-1/download/manifest",
+              preview_url: "/api/generations/gen-1/preview",
+              error: null
+            })
+          );
+        }
+        return mockFetch(input, init);
+      })
+    );
+
+    renderApp("/");
+    await screen.findByRole("button", { name: /gerar dados sintéticos/i });
+    await user.click(screen.getByRole("button", { name: /gerar dados sintéticos/i }));
+
+    expect(await screen.findByText(/dados gerados com sucesso/i)).toBeInTheDocument();
+    expect(screen.getByText(/Status da execução:/i)).toHaveTextContent(/Status da execução:\s*Concluído/i);
+    expect(screen.getByText(/^Quarentena$/)).toBeInTheDocument();
+    expect(screen.queryByText(/^Aprovado$/)).not.toBeInTheDocument();
   });
 
   it("exibe erro amigável quando a governança falha", async () => {

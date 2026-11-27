@@ -1,8 +1,33 @@
 import type { MetricRange } from "../types/api";
 
-export function formatNumber(value: number | null | undefined): string {
+export function formatNumber(
+  value: number | null | undefined,
+  options?: Intl.NumberFormatOptions
+): string {
   if (value === null || value === undefined) return "Não avaliado";
-  return new Intl.NumberFormat("pt-BR").format(value);
+  if (Number.isNaN(value)) return "Não avaliado";
+  if (value === 0) return "0";
+
+  if (options) {
+    return new Intl.NumberFormat("pt-BR", options).format(value);
+  }
+
+  const abs = Math.abs(value);
+  // Extremely small numbers: use scientific notation (e.g. 5e-5, 1e-6)
+  if (abs < 0.0001) {
+    return value.toExponential();
+  }
+  // Small fractional values like learning rates (e.g. 0.0001 -> 0,0001)
+  if (abs < 0.01) {
+    return new Intl.NumberFormat("pt-BR", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 6
+    }).format(value);
+  }
+
+  return new Intl.NumberFormat("pt-BR", {
+    maximumFractionDigits: 3
+  }).format(value);
 }
 
 export function formatRate(value: number | MetricRange | null | undefined): string {
@@ -18,7 +43,23 @@ export function formatUnknown(value: unknown): string {
   if (typeof value === "number") return formatNumber(value);
   if (typeof value === "boolean") return value ? "Sim" : "Não";
   if (Array.isArray(value)) return value.length ? value.map(formatUnknown).join(", ") : "Não avaliado";
-  if (isMetricRange(value)) return formatRate(value);
+  if (isMetricRange(value)) {
+    return `${formatNumber(value.min)} a ${formatNumber(value.max)}`;
+  }
+  if (typeof value === "object") {
+    const obj = value as Record<string, unknown>;
+    if ("final_columns" in obj && Array.isArray(obj.final_columns)) {
+      const modelCount = Array.isArray(obj.model_columns) ? obj.model_columns.length : 0;
+      return `${obj.final_columns.length} colunas finais (${modelCount} no modelo)`;
+    }
+    try {
+      const entries = Object.entries(obj);
+      if (entries.length === 0) return "Não avaliado";
+      return entries.map(([k, v]) => `${k}: ${formatUnknown(v)}`).join(", ");
+    } catch {
+      return JSON.stringify(value);
+    }
+  }
   return String(value);
 }
 
@@ -50,7 +91,7 @@ function formatPercent(value: number): string {
   }).format(value);
 }
 
-function isMetricRange(value: unknown): value is MetricRange {
+export function isMetricRange(value: unknown): value is MetricRange {
   return (
     typeof value === "object" &&
     value !== null &&

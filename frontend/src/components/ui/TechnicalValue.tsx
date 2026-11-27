@@ -9,14 +9,39 @@ interface TechnicalValueProps {
   maxLength?: number;
 }
 
-export function TechnicalValue({ value, source, className = "", copyable = true, maxLength = 24 }: TechnicalValueProps) {
+const TRIVIAL_WORDS = new Set([
+  "sim",
+  "não",
+  "nao",
+  "true",
+  "false",
+  "disponível",
+  "não disponível",
+  "aprovado",
+  "reprovado",
+  "quarentena",
+  "experimental",
+  "não avaliado"
+]);
+
+export function TechnicalValue({
+  value,
+  source,
+  className = "",
+  copyable = true,
+  maxLength = 24
+}: TechnicalValueProps) {
   const [copied, setCopied] = useState(false);
   const full = stringifyValue(value);
   const short = shortenMiddle(full, maxLength);
   const hasValue = full !== "Não avaliado";
+  const isTrivial =
+    typeof value === "string" &&
+    (TRIVIAL_WORDS.has(value.trim().toLowerCase()) || /^\d+$/.test(value.trim()));
+  const isCopyable = copyable && hasValue && !isTrivial;
 
   async function copyValue() {
-    if (!hasValue) return;
+    if (!hasValue || isTrivial) return;
     await navigator.clipboard?.writeText(full);
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1600);
@@ -24,37 +49,64 @@ export function TechnicalValue({ value, source, className = "", copyable = true,
 
   return (
     <span className={`block min-w-0 ${className}`}>
-      <span className="flex min-w-0 items-center gap-2">
+      <span className="inline-flex max-w-full min-w-0 items-center gap-2">
         <code
-          className="min-w-0 truncate rounded-md bg-slate-100 px-2 py-1 font-mono text-xs font-semibold text-slateInk"
+          translate="no"
+          className="min-w-0 truncate rounded border border-line-subtle bg-surface px-2 py-0.5 font-mono text-xs font-medium text-ink"
           title={full}
           aria-label={hasValue ? `Valor completo: ${full}` : undefined}
         >
           {short}
         </code>
-        {copyable && hasValue ? (
+        {isCopyable ? (
           <button
             type="button"
-            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-borderSoft bg-white text-slate-600 transition hover:border-blueAction hover:text-blueAction focus:outline-none focus:ring-2 focus:ring-blue-200"
+            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded border border-line-subtle bg-transparent text-ink-muted transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             onClick={copyValue}
             aria-label={`Copiar valor completo ${full}`}
             title="Copiar valor completo"
           >
-            {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+            {copied ? (
+              <Check className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+            ) : (
+              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
           </button>
         ) : null}
       </span>
-      {source ? <span className="mt-1 block text-xs font-normal text-slate-500">Fonte: {source}</span> : null}
+      {source ? <span className="mt-1 block text-xs font-normal text-ink-muted">Fonte: {source}</span> : null}
     </span>
   );
 }
 
 export function isTechnicalValue(label: string, value: unknown): boolean {
-  const normalized = label.toLowerCase();
-  if (normalized.includes("checksum") || normalized.includes("hash") || normalized.includes("artefato")) return true;
-  if (normalized.includes("benchmark") || normalized.includes("commit")) return true;
   if (typeof value !== "string") return false;
-  return value.length > 28 && (/^[a-f0-9]{24,}$/i.test(value) || value.includes("/") || value.includes("-"));
+  const str = value.trim();
+  if (str.length === 0 || TRIVIAL_WORDS.has(str.toLowerCase()) || /^\d+$/.test(str)) {
+    return false;
+  }
+
+  const isHashOrChecksum = /^[a-f0-9]{12,}$/i.test(str);
+  const isArtifactOrPath =
+    !/\s/.test(str) &&
+    (str.includes("/") || str.includes("\\") || str.includes("-") || str.includes(".")) &&
+    str.length >= 8;
+  const isCommit = /^[a-f0-9]{6,40}$/i.test(str);
+
+  const normalized = label.toLowerCase();
+  const isTechnicalLabel =
+    normalized.includes("checksum") ||
+    normalized.includes("hash") ||
+    normalized.includes("artefato") ||
+    normalized.includes("benchmark") ||
+    normalized.includes("commit") ||
+    normalized.includes("identificador");
+
+  if (isTechnicalLabel) {
+    return isHashOrChecksum || isArtifactOrPath || isCommit || str.length >= 10;
+  }
+
+  return isHashOrChecksum || (isArtifactOrPath && str.length >= 24);
 }
 
 function stringifyValue(value: unknown): string {
