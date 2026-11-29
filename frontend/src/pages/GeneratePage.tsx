@@ -235,10 +235,10 @@ export function GeneratePage({ sessionId }: GeneratePageProps) {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setSelectedModel(modelName)}
-                    className={`group flex min-w-0 w-full flex-col justify-between rounded-lg border p-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
+                    className={`group flex min-w-0 w-full flex-col justify-between rounded-lg border p-4 text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
                       active
-                        ? "border-accent border-t-2 border-t-accent bg-surface-active shadow-active"
-                        : "border-line bg-surface shadow-card hover:border-line-strong hover:bg-elevated/60"
+                        ? "border-accent bg-surface-active shadow-active"
+                        : "border-line bg-surface hover:border-line-strong hover:bg-elevated/45"
                     }`}
                   >
                     <div className="min-w-0 w-full">
@@ -295,7 +295,7 @@ export function GeneratePage({ sessionId }: GeneratePageProps) {
 
                 <div>
                   <label
-                    className="block font-mono text-[11px] uppercase tracking-wider text-ink-muted"
+                    className="block text-xs font-medium text-ink-secondary"
                     htmlFor="artifact-select"
                   >
                     Alterar Artefato
@@ -358,7 +358,7 @@ export function GeneratePage({ sessionId }: GeneratePageProps) {
               <div>
                 <div className="flex items-baseline justify-between mb-2">
                   <label
-                    className="font-mono text-[11px] uppercase tracking-wider text-ink-muted"
+                    className="text-xs font-medium text-ink-secondary"
                     htmlFor="rows"
                   >
                     Quantidade de Registros
@@ -387,7 +387,7 @@ export function GeneratePage({ sessionId }: GeneratePageProps) {
                       onClick={() => setRows(presetRows)}
                       className={`rounded-md px-2.5 py-1 text-[11px] font-mono-num transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
                         rows === presetRows
-                          ? "bg-accent-soft text-accent-ink border border-accent font-semibold shadow-subtle"
+                          ? "bg-accent-soft text-accent-ink border border-accent font-semibold"
                           : "bg-surface border border-line text-ink-secondary hover:border-line-strong hover:bg-elevated hover:text-ink"
                       }`}
                     >
@@ -400,7 +400,7 @@ export function GeneratePage({ sessionId }: GeneratePageProps) {
               <div>
                 <div className="flex items-baseline justify-between mb-2">
                   <label
-                    className="font-mono text-[11px] uppercase tracking-wider text-ink-muted"
+                    className="text-xs font-medium text-ink-secondary"
                     htmlFor="seed"
                   >
                     Seed de Reprodutibilidade
@@ -408,7 +408,7 @@ export function GeneratePage({ sessionId }: GeneratePageProps) {
                   <button
                     type="button"
                     onClick={() => setSeed(Math.floor(Math.random() * 99999) + 1)}
-                    className="font-mono text-[11px] uppercase tracking-wider font-medium text-accent-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded"
+                    className="text-xs font-medium text-accent-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded"
                     title="Gerar seed aleatória"
                   >
                     Aleatória
@@ -488,7 +488,7 @@ export function GeneratePage({ sessionId }: GeneratePageProps) {
                 {selectedColumns.map((colName) => (
                   <span
                     key={colName}
-                    className="inline-flex items-center rounded-md border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink shadow-subtle"
+                    className="inline-flex items-center rounded-md border border-line-subtle bg-elevated/75 px-2.5 py-1 text-xs font-medium text-ink"
                   >
                     {columnDisplayName(colName)}
                   </span>
@@ -500,18 +500,18 @@ export function GeneratePage({ sessionId }: GeneratePageProps) {
                   <span className="font-mono-num text-xs text-ink-secondary">
                     {customColumns.length} de {columns.data?.final_columns.length ?? 0} campos ativos
                   </span>
-                  <div className="flex gap-3">
+                  <div className="flex gap-4">
                     <button
                       type="button"
                       onClick={() => setCustomColumns(columns.data?.final_columns ?? [])}
-                      className="font-mono text-xs text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded"
+                      className="text-xs font-medium text-accent-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded"
                     >
                       Selecionar Todas
                     </button>
                     <button
                       type="button"
                       onClick={() => setCustomColumns([])}
-                      className="font-mono text-xs text-ink-muted hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded"
+                      className="text-xs font-medium text-ink-muted hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded"
                     >
                       Limpar Seleção
                     </button>
@@ -586,10 +586,10 @@ export function GeneratePage({ sessionId }: GeneratePageProps) {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setFormat(item.value)}
-                    className={`flex min-w-0 w-full flex-col justify-between rounded-lg border p-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
+                    className={`flex min-w-0 w-full flex-col justify-between rounded-lg border p-4 text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
                       active
-                        ? "border-accent border-t-2 border-t-accent bg-surface-active shadow-active"
-                        : "border-line bg-surface shadow-card hover:border-line-strong hover:bg-elevated/60"
+                        ? "border-accent bg-surface-active shadow-active"
+                        : "border-line bg-surface hover:border-line-strong hover:bg-elevated/45"
                     }`}
                   >
                     <div className="flex items-baseline justify-between gap-2">
@@ -608,7 +608,7 @@ export function GeneratePage({ sessionId }: GeneratePageProps) {
 
         {/* Coluna Direita: Ficha Contextual de Especificação */}
         <aside className="lg:col-span-4 lg:sticky lg:top-24 min-w-0">
-          <div className="rounded-xl border border-line bg-surface p-6 shadow-card space-y-6">
+          <div className="rounded-xl border border-line bg-surface p-6 shadow-panel space-y-6">
             <div className="flex items-center justify-between gap-2">
               <h3 className="editorial-eyebrow text-ink">Resumo da Geração</h3>
               <Badge tone={canGenerate ? "approved" : "warning"} size="sm">
@@ -684,10 +684,6 @@ export function GeneratePage({ sessionId }: GeneratePageProps) {
                 </p>
               ) : null}
             </div>
-
-            <p className="text-[11px] leading-relaxed text-ink-muted">
-              Sessão efêmera ativa. Os arquivos produzidos permanecem isolados nesta sessão e não são persistidos em repositórios remotos.
-            </p>
           </div>
         </aside>
       </div>
@@ -704,20 +700,20 @@ export function GeneratePage({ sessionId }: GeneratePageProps) {
         />
       ) : null}
 
-      {/* Uso Responsável e Aviso Metodológico (Posição Discreta e Acessível no Rodapé do Fluxo) */}
+      {/* Uso Responsável e Aviso Metodológico — mesmo tratamento editorial de "Ver detalhes" */}
       <section
         aria-labelledby="sec-uso-responsavel"
-        className="rounded-lg border border-status-warning-border border-l-[3px] border-l-status-warning-dot bg-status-warning-bg/60 px-5 py-4 shadow-subtle"
+        className="border-t border-line-subtle pt-6"
       >
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <div className="min-w-0 max-w-4xl">
             <h2
               id="sec-uso-responsavel"
-              className="text-xs font-semibold uppercase tracking-wider font-mono text-status-warning-text"
+              className="text-xs font-semibold tracking-wide text-ink"
             >
               Uso responsável e aviso metodológico
             </h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-ink">
+            <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
               Os dados gerados são sintéticos e não foram validados em bases oficiais. A validade estrutural de documentos não comprova pessoa real e o uso é vedado para fraude, autenticação ou identificação real.
             </p>
           </div>
@@ -726,7 +722,7 @@ export function GeneratePage({ sessionId }: GeneratePageProps) {
             type="button"
             onClick={() => setShowNoticeDetails((prev) => !prev)}
             aria-expanded={showNoticeDetails}
-            className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-accent-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded shrink-0"
+            className="inline-flex items-center gap-1.5 rounded text-xs font-medium text-accent-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus shrink-0"
           >
             <span>{showNoticeDetails ? "Ocultar" : "Ver detalhes"}</span>
             {showNoticeDetails ? (
@@ -738,7 +734,7 @@ export function GeneratePage({ sessionId }: GeneratePageProps) {
         </div>
 
         {showNoticeDetails ? (
-          <div className="mt-4 max-w-4xl space-y-2.5 border-l-2 border-l-status-warning-border pl-4 text-xs leading-relaxed text-ink-secondary">
+          <div className="mt-4 max-w-4xl space-y-2.5 border-l-2 border-l-line pl-4 py-1 text-xs leading-relaxed text-ink-secondary">
             <p>
               Os dados não devem ser utilizados para fraude, autenticação, identificação real ou acesso a serviços. A plataforma destina-se a desenvolvimento de software, testes funcionais, engenharia de requisitos, demonstrações técnicas, pesquisa acadêmica, treinamento de modelos de Inteligência Artificial e validação de pipelines de dados.
             </p>
@@ -834,14 +830,14 @@ function ResultPanel({
             </span>
           </div>
 
-          <div className="overflow-x-auto max-h-[420px] rounded-lg border border-line bg-surface shadow-card">
+          <div className="overflow-x-auto max-h-[420px] rounded-lg border border-line bg-surface">
             <table className="min-w-full border-collapse text-left text-xs font-mono-num">
-              <thead className="sticky top-0 z-10 bg-elevated border-b border-line-strong">
+              <thead className="sticky top-0 z-10 bg-elevated border-b border-line">
                 <tr>
                   {preview.columns.map((column) => (
                     <th
                       key={column}
-                      className="px-3.5 py-3 font-sans text-xs font-semibold text-ink whitespace-nowrap"
+                      className="px-3.5 py-3 font-sans text-xs font-semibold text-ink-secondary whitespace-nowrap"
                     >
                       {columnDisplayName(column)}
                     </th>
@@ -850,7 +846,7 @@ function ResultPanel({
               </thead>
               <tbody className="divide-y divide-line-subtle">
                 {preview.rows.map((row, index) => (
-                  <tr key={index} className="transition-colors hover:bg-surface-active/55">
+                  <tr key={index} className="transition-colors hover:bg-elevated/45">
                     {preview.columns.map((column) => (
                       <td
                         key={column}

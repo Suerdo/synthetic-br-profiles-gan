@@ -52,7 +52,7 @@ export function Badge({
   const sizeClasses = size === "sm" ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-0.5 text-xs";
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md border font-mono font-semibold tracking-tight ${tones[tone] ?? tones.neutral} ${sizeClasses} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-md border font-sans font-semibold tracking-tight ${tones[tone] ?? tones.neutral} ${sizeClasses} ${className}`}
       title={title}
     >
       {dot ? (

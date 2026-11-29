@@ -114,6 +114,14 @@ export default {
             dot: "var(--status-neutral-dot)"
           }
         },
+        notice: {
+          bg: "var(--notice-bg)",
+          border: "var(--notice-border)",
+          accent: "var(--notice-accent)",
+          title: "var(--notice-title)",
+          text: "var(--notice-text)",
+          icon: "var(--notice-icon)"
+        },
 
         // Aliases de retrocompatibilidade
         slateInk: "rgb(var(--rgb-text-primary) / <alpha-value>)",
@@ -126,6 +134,7 @@ export default {
       },
       boxShadow: {
         card: "var(--shadow-card)",
+        panel: "var(--shadow-panel)",
         cardHover: "var(--shadow-card-hover)",
         subtle: "var(--shadow-subtle)",
         nav: "var(--shadow-nav)",

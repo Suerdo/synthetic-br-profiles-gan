@@ -249,17 +249,24 @@ describe("React frontend", () => {
     vi.stubGlobal("fetch", vi.fn(mockFetch));
   });
 
-  it("renderiza somente as três páginas principais com Gerar Dados inicial", async () => {
+  it("renderiza somente as três páginas principais no cabeçalho sem marca e com Gerar Dados inicial", async () => {
     renderApp("/");
 
     expect(await screen.findByRole("heading", { name: /gerar dados sint/i })).toBeInTheDocument();
-    expect(screen.getAllByLabelText(/^dados sintéticos brasileiros$/i).length).toBeGreaterThan(0);
-    expect(screen.getByRole("link", { name: /gerar dados/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /modelos/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /governança/i })).toBeInTheDocument();
-    expect(screen.getAllByText(/^dados sintéticos$/i).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/^brasileiros$/i).length).toBeGreaterThan(0);
-    expect(screen.queryByText(/^Dados Sintéticos Brasileiro$/)).not.toBeInTheDocument();
+    const header = document.querySelector("header");
+    expect(header).not.toBeNull();
+    expect(within(header!).queryByLabelText(/^dados sintéticos brasileiros$/i)).not.toBeInTheDocument();
+    expect(within(header!).queryByText(/dados sintéticos brasileiros/i)).not.toBeInTheDocument();
+
+    const nav = within(header!).getByRole("navigation", { name: /navegação principal/i });
+    const links = within(nav).getAllByRole("link");
+    expect(links).toHaveLength(3);
+    expect(within(nav).getByRole("link", { name: /gerar dados/i })).toHaveAttribute("aria-current", "page");
+    expect(within(nav).getByRole("link", { name: /modelos/i })).toBeInTheDocument();
+    expect(within(nav).getByRole("link", { name: /governança/i })).toBeInTheDocument();
+    expect(within(header!).getByRole("group", { name: /alternar tema/i })).toBeInTheDocument();
+    expect(links.every((link) => link.querySelector("svg") !== null)).toBe(true);
+
     expect(screen.queryByText(/visão geral/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/conformidade regulatória/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/vocabulário v2/i)).not.toBeInTheDocument();
@@ -276,19 +283,23 @@ describe("React frontend", () => {
     expect(screen.getByText(/ctgan\/smoke/i)).toBeInTheDocument();
   });
 
-  it("abre e fecha o drawer de navegação mobile", async () => {
+  it("navega diretamente entre as três páginas e alterna tema pelo cabeçalho", async () => {
     const user = userEvent.setup();
     renderApp("/");
 
-    await user.click(await screen.findByRole("button", { name: /abrir navegação/i }));
-    const drawer = screen.getByRole("dialog", { name: /navegação principal/i });
-    expect(within(drawer).getByRole("link", { name: /gerar dados/i })).toBeInTheDocument();
-    expect(within(drawer).getByRole("link", { name: /modelos/i })).toBeInTheDocument();
-    expect(within(drawer).getByRole("link", { name: /governança/i })).toBeInTheDocument();
-    expect(within(drawer).getByLabelText(/^dados sintéticos brasileiros$/i)).toBeInTheDocument();
+    const nav = screen.getByRole("navigation", { name: /navegação principal/i });
+    await user.click(within(nav).getByRole("link", { name: /modelos/i }));
+    expect(await screen.findByRole("heading", { name: "Modelos" })).toBeInTheDocument();
+    expect(within(nav).getByRole("link", { name: /modelos/i })).toHaveAttribute("aria-current", "page");
 
-    await user.click(within(drawer).getByRole("link", { name: /modelos/i }));
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: /navegação principal/i })).not.toBeInTheDocument());
+    await user.click(within(nav).getByRole("link", { name: /governança/i }));
+    expect(await screen.findByRole("heading", { name: /^Governan/i })).toBeInTheDocument();
+    expect(within(nav).getByRole("link", { name: /governança/i })).toHaveAttribute("aria-current", "page");
+
+    const lightBtn = screen.getByRole("button", { name: /modo claro/i });
+    await user.click(lightBtn);
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    expect(lightBtn).toHaveAttribute("aria-pressed", "true");
   });
 
   it("envia geração com sessão efêmera e mostra preview", async () => {
@@ -392,11 +403,12 @@ describe("React frontend", () => {
     expect(indexHtml).toContain("<title>Dados Sintéticos Brasileiros</title>");
   });
 
-  it("omite texto redundante de explicação de preset na página Gerar Dados", async () => {
+  it("omite texto redundante de explicação de preset e texto de sessão efêmera na página Gerar Dados", async () => {
     renderApp("/");
     expect(await screen.findByRole("heading", { name: /Gerar Dados Sintéticos/i })).toBeInTheDocument();
     expect(screen.queryByText(/dependências internas são resolvidas automaticamente/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/apenas os campos listados abaixo são exportados/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Sessão efêmera ativa/i)).not.toBeInTheDocument();
   });
 
   it("exibe títulos limpos e classificações sem redundância nos cards de modelos em Gerar Dados e cabeçalho opaco", async () => {

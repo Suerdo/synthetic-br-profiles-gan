@@ -6,11 +6,11 @@ export type ButtonSize = "sm" | "md" | "lg";
 
 const variants: Record<ButtonVariant, string> = {
   primary:
-    "border-accent bg-accent text-ink-inverse font-semibold shadow-cta hover:bg-accent-hover hover:border-accent-hover active:bg-accent-active focus-visible:ring-2 focus-visible:ring-focus",
+    "border-accent bg-accent text-ink-inverse font-semibold shadow-cta hover:bg-accent-hover hover:border-accent-hover active:bg-accent-active active:shadow-none focus-visible:ring-2 focus-visible:ring-focus",
   secondary:
     "border-line-strong bg-surface text-ink shadow-subtle hover:bg-elevated hover:border-accent/55 active:bg-surface-active focus-visible:ring-2 focus-visible:ring-focus",
   outline:
-    "border-line-strong bg-surface/65 text-ink-secondary hover:bg-elevated hover:text-ink hover:border-line-strong active:bg-surface-active focus-visible:ring-2 focus-visible:ring-focus",
+    "border-line-strong bg-surface text-ink-secondary hover:bg-elevated hover:text-ink active:bg-surface-active focus-visible:ring-2 focus-visible:ring-focus",
   ghost:
     "border-transparent bg-transparent text-ink-secondary hover:bg-elevated hover:text-ink active:bg-surface-active focus-visible:ring-2 focus-visible:ring-focus",
   destructive:

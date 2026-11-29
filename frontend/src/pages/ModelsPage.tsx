@@ -101,16 +101,16 @@ export function ModelsPage() {
                     type="button"
                     aria-pressed={isActive}
                     onClick={() => setSelectedModel(entry.name)}
-                    className={`group flex min-w-0 w-full flex-col justify-between rounded-lg border px-4 py-5 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
+                    className={`group flex min-w-0 w-full flex-col justify-between rounded-lg border px-4 py-5 text-left transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
                       isActive
-                        ? "border-accent border-t-2 border-t-accent bg-surface-active shadow-active"
-                        : "border-line bg-surface shadow-card hover:border-line-strong hover:bg-elevated/60"
+                        ? "border-accent bg-surface-active shadow-active"
+                        : "border-line bg-surface hover:border-line-strong hover:bg-elevated/45"
                     }`}
                   >
                     <div className="min-w-0 w-full">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="min-w-0 font-mono text-xs text-ink-muted">
-                          {meta.index} · {meta.paradigm}
+                        <span className="min-w-0 text-xs font-medium text-ink-muted">
+                          <span className="font-mono-num">{meta.index}</span> · {meta.paradigm}
                         </span>
                         <Badge tone={badge.tone} size="sm" className="max-w-full">
                           {badge.label}
@@ -120,7 +120,7 @@ export function ModelsPage() {
                       <h2 className="mt-3 break-words text-xl font-semibold tracking-tight text-ink">
                         {modelDisplayName(entry.name)}
                       </h2>
-                      <p className="mt-1 break-words font-mono text-xs text-ink-muted">{meta.architecture}</p>
+                      <p className="mt-1 break-words text-xs font-medium text-ink-muted">{meta.architecture}</p>
                       <p className="mt-3 break-words text-xs leading-relaxed text-ink-secondary line-clamp-2">
                         {entry.short_description}
                       </p>
@@ -151,17 +151,17 @@ export function ModelsPage() {
               <span className="editorial-eyebrow font-mono-num">{entries.length} modelos</span>
             </div>
 
-            <div className="w-full max-w-full overflow-x-auto rounded-lg border border-line bg-surface shadow-card">
+            <div className="w-full max-w-full overflow-x-auto rounded-lg border border-line bg-surface">
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-line-strong bg-elevated">
-                    <th className="py-3 pl-4 pr-4 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                  <tr className="border-b border-line bg-elevated/85">
+                    <th className="py-3 pl-4 pr-4 text-xs font-semibold text-ink-secondary">
                       Dimensão
                     </th>
                     {entries.map((e) => (
                       <th
                         key={e.name}
-                        className={`px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider ${
+                        className={`px-4 py-3 text-xs font-semibold ${
                           e.name === selectedModel ? "text-accent-ink bg-accent-soft/60" : "text-ink-secondary"
                         }`}
                       >
@@ -296,19 +296,19 @@ function ModelMonograph({ entry }: { entry: ModelEntry }) {
             {modelDisplayName(entry.name)}
           </h2>
 
-          <dl className="space-y-1.5 pt-2 text-xs font-mono text-ink-muted">
+          <dl className="space-y-1.5 pt-2 text-xs text-ink-muted">
             <div>
-              Arquitetura: <span className="text-ink-secondary">{meta.architecture}</span>
+              Arquitetura: <span className="font-medium text-ink-secondary">{meta.architecture}</span>
             </div>
             <div>
-              Paradigma: <span className="text-ink-secondary">{meta.paradigm}</span>
+              Paradigma: <span className="font-medium text-ink-secondary">{meta.paradigm}</span>
             </div>
-            <div className="font-mono-num">
-              Limite operacional: <span className="text-ink">{formatNumber(entry.row_limit)} registros</span>
+            <div>
+              Limite operacional: <span className="font-mono-num font-medium text-ink">{formatNumber(entry.row_limit)} registros</span>
             </div>
             <div>
               Estado operacional:{" "}
-              <span className={entry.available ? "text-status-approved-text" : "text-status-warning-text"}>
+              <span className={`font-medium ${entry.available ? "text-status-approved-text" : "text-status-warning-text"}`}>
                 {entry.available ? "Disponível" : "Indisponível"}
               </span>
             </div>
@@ -525,7 +525,7 @@ function ArtifactLedger({
         <TechnicalValue value={artifact.artifact_id} className="max-w-full" />
       </div>
 
-      <dl className="grid grid-cols-1 gap-x-6 gap-y-5 rounded-lg border border-line bg-surface p-5 shadow-card sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+      <dl className="grid grid-cols-1 gap-x-6 gap-y-5 rounded-lg border border-line-subtle bg-surface p-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         <LedgerStat label="Status" value={statusDisplayName(artifact.status)} />
         <LedgerStat label="Criado em" value={formatDate(artifact.created_at_utc)} mono />
         <LedgerStat label="Linhas de treino" value={formatNumber(artifact.train_rows)} mono />
@@ -553,7 +553,7 @@ function ArtifactLedger({
             type="button"
             onClick={() => setShowOthers((v) => !v)}
             aria-expanded={showOthers}
-            className="flex w-full items-center justify-between py-2 text-left text-xs font-mono uppercase tracking-wider text-ink-secondary hover:text-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded"
+            className="flex w-full items-center justify-between py-2 text-left text-xs font-semibold text-ink-secondary hover:text-accent-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus rounded"
           >
             <span>Outros Artefatos Disponíveis ({artifacts.length - 1})</span>
             {showOthers ? (

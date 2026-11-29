@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import {
   ChevronDown,
+  Info,
   Search
 } from "lucide-react";
 import type React from "react";
@@ -163,10 +164,10 @@ function GovernanceContent({ snapshot }: { snapshot: GovernanceSnapshot }) {
                   type="button"
                   onClick={() => handleTabChange(tab.id)}
                   onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                  className={`rounded-t-md border-b-2 px-3.5 pb-3 pt-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
+                  className={`rounded-t-md border-b-2 px-3.5 pb-3 pt-2 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus ${
                     isActive
-                      ? "border-accent bg-accent-soft font-semibold text-accent-ink"
-                      : "border-transparent font-medium text-ink-secondary hover:border-line-strong hover:bg-elevated/70 hover:text-ink"
+                      ? "border-accent bg-accent-soft/75 font-semibold text-accent-ink"
+                      : "border-transparent font-medium text-ink-secondary hover:border-line-strong hover:bg-elevated/60 hover:text-ink"
                   }`}
                 >
                   {tab.label}
@@ -341,7 +342,7 @@ function DecisionAbstract({ snapshot }: { snapshot: GovernanceSnapshot }) {
       </dl>
 
       {/* Escopo Avaliado + Ressalva Metodológica Integrada */}
-      <div className="rounded-lg border border-line bg-surface p-5 shadow-card space-y-5">
+      <div className="rounded-lg border border-line bg-surface p-5 space-y-5">
         <div className="space-y-4">
           <div>
             <h3 className="text-xs font-semibold text-ink">Escopo Avaliado</h3>
@@ -358,10 +359,13 @@ function DecisionAbstract({ snapshot }: { snapshot: GovernanceSnapshot }) {
         <div
           role="note"
           aria-label="Ressalva Metodológica de Governança"
-          className="rounded-md border border-status-warning-border border-l-[3px] border-l-status-warning-dot bg-status-warning-bg/65 px-4 py-3"
+          className="flex items-start gap-3 rounded-md border border-notice-border border-l-[3px] border-l-notice-accent bg-notice-bg px-4 py-3.5"
         >
-          <p className="text-xs font-semibold text-status-warning-text">Ressalva metodológica</p>
-          <p className="mt-1 text-xs leading-relaxed text-ink">{decision.disclaimer}</p>
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-notice-icon" aria-hidden="true" />
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-notice-title">Ressalva metodológica</p>
+            <p className="mt-1 text-xs leading-relaxed text-notice-text">{decision.disclaimer}</p>
+          </div>
         </div>
       </div>
     </section>
@@ -541,7 +545,7 @@ function QualityGatesSection({ gates }: { gates: GovernanceGate[] }) {
         {/* Filtros e Busca Inline Alinhados à Direita */}
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-1.5 text-xs">
-            <label htmlFor="gate-status-filter" className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+            <label htmlFor="gate-status-filter" className="text-xs font-medium text-ink-secondary">
               Resultado
             </label>
             <select
@@ -559,7 +563,7 @@ function QualityGatesSection({ gates }: { gates: GovernanceGate[] }) {
           </div>
 
           <div className="flex items-center gap-1.5 text-xs">
-            <label htmlFor="gate-type-filter" className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+            <label htmlFor="gate-type-filter" className="text-xs font-medium text-ink-secondary">
               Tipo
             </label>
             <select
@@ -598,30 +602,30 @@ function QualityGatesSection({ gates }: { gates: GovernanceGate[] }) {
 
       {/* Tabela Editorial Aberta */}
       {filteredGates.length ? (
-        <div className="overflow-x-auto rounded-lg border border-line bg-surface shadow-card">
+        <div className="overflow-x-auto rounded-lg border border-line bg-surface">
           <table className="min-w-full border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-line-strong bg-elevated">
-                <th className="py-3 pl-4 pr-4 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+              <tr className="border-b border-line bg-elevated/85">
+                <th className="py-3 pl-4 pr-4 text-xs font-semibold text-ink-secondary">
                   Métrica
                 </th>
-                <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                <th className="px-4 py-3 text-xs font-semibold text-ink-secondary">
                   Observado
                 </th>
-                <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                <th className="px-4 py-3 text-xs font-semibold text-ink-secondary">
                   Critério
                 </th>
-                <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                <th className="px-4 py-3 text-xs font-semibold text-ink-secondary">
                   Tipo
                 </th>
-                <th className="py-3 pl-4 pr-4 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-secondary text-right">
+                <th className="py-3 pl-4 pr-4 text-xs font-semibold text-ink-secondary text-right">
                   Status
                 </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line-subtle">
               {filteredGates.map((gate) => (
-                <tr key={gate.id} className="transition-colors hover:bg-surface-active/50">
+                <tr key={gate.id} className="transition-colors hover:bg-elevated/45">
                   <td className="py-3.5 pl-4 pr-4 font-medium text-ink">
                     <details>
                       <summary className="cursor-pointer hover:text-accent-ink font-medium">
@@ -698,7 +702,7 @@ function PrivacySection({ indicators }: { indicators: GovernanceIndicator[] }) {
         <IndicatorColumn title="Proximidade" indicators={proximity} diagnostic className="lg:pl-8" />
       </div>
 
-      <Callout tone="warning" title="Limitação Metodológica de Privacidade">
+      <Callout tone="methodological" title="Limitação Metodológica de Privacidade">
         A ausência de correspondência exata não constitui, isoladamente, garantia de anonimização. DCR e NNDR são métricas diagnósticas quando não há limiar obrigatório configurado.
       </Callout>
     </section>
@@ -733,30 +737,30 @@ function FidelitySection({ indicators }: { indicators: GovernanceIndicator[] }) 
       </dl>
 
       <details className="group">
-        <summary className="cursor-pointer font-mono text-xs uppercase tracking-wider text-accent hover:underline">
+        <summary className="cursor-pointer text-xs font-semibold text-accent-ink hover:underline">
           Ver análise detalhada
         </summary>
-        <div className="mt-4 overflow-x-auto rounded-lg border border-line bg-surface shadow-card">
+        <div className="mt-4 overflow-x-auto rounded-lg border border-line bg-surface">
           <table className="min-w-full border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-line-strong bg-elevated">
-                <th className="py-3 pl-4 pr-4 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+              <tr className="border-b border-line bg-elevated/85">
+                <th className="py-3 pl-4 pr-4 text-xs font-semibold text-ink-secondary">
                   Indicador
                 </th>
-                <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                <th className="px-4 py-3 text-xs font-semibold text-ink-secondary">
                   Valor
                 </th>
-                <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                <th className="px-4 py-3 text-xs font-semibold text-ink-secondary">
                   Fonte
                 </th>
-                <th className="py-3 pl-4 pr-4 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                <th className="py-3 pl-4 pr-4 text-xs font-semibold text-ink-secondary">
                   Interpretação
                 </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line-subtle">
               {indicators.map((indicator) => (
-                <tr key={indicatorKey(indicator)} className="transition-colors hover:bg-surface-active/50">
+                <tr key={indicatorKey(indicator)} className="transition-colors hover:bg-elevated/45">
                   <td className="py-3 pl-4 pr-4 font-medium text-ink">{indicatorLabel(indicator)}</td>
                   <td className="px-4 py-3 font-mono-num text-ink font-semibold">
                     {formatUnknown(indicator.value ?? indicator.valor)}
@@ -889,30 +893,30 @@ function ExecutionsSection({
         <TypographicMetric label="Estratégias" value={formatUnknown(summary.strategy_count)} large mono />
       </dl>
 
-      <div className="overflow-x-auto rounded-lg border border-line bg-surface shadow-card">
+      <div className="overflow-x-auto rounded-lg border border-line bg-surface">
         {visible.length ? (
           <table className="min-w-full border-collapse text-left text-xs font-mono-num">
             <thead>
-              <tr className="border-b border-line-strong bg-elevated font-sans">
-                <th className="py-3 pl-4 pr-4 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+              <tr className="border-b border-line bg-elevated/85 font-sans">
+                <th className="py-3 pl-4 pr-4 text-xs font-semibold text-ink-secondary">
                   Data
                 </th>
-                <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                <th className="px-4 py-3 text-xs font-semibold text-ink-secondary">
                   Modelo
                 </th>
-                <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                <th className="px-4 py-3 text-xs font-semibold text-ink-secondary">
                   Status
                 </th>
-                <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                <th className="px-4 py-3 text-xs font-semibold text-ink-secondary">
                   Linhas
                 </th>
-                <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                <th className="px-4 py-3 text-xs font-semibold text-ink-secondary">
                   Avaliação
                 </th>
-                <th className="px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                <th className="px-4 py-3 text-xs font-semibold text-ink-secondary">
                   Duplicidade
                 </th>
-                <th className="py-3 pl-4 pr-4 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink-secondary text-right">
+                <th className="py-3 pl-4 pr-4 text-xs font-semibold text-ink-secondary text-right">
                   Match treino
                 </th>
               </tr>
@@ -921,7 +925,7 @@ function ExecutionsSection({
               {visible.map((row, index) => (
                 <tr
                   key={`${String(row.identifier ?? "exec")}-${String(row.created_at_utc ?? "")}-${index}`}
-                  className="transition-colors hover:bg-surface-active/50"
+                  className="transition-colors hover:bg-elevated/45"
                 >
                   <td className="py-3.5 pl-4 pr-4 text-ink-secondary whitespace-nowrap">
                     {formatDate(row.created_at_utc as string | null | undefined)}
